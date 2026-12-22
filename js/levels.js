@@ -1,0 +1,126 @@
+import { PLATFORM_TYPES } from "./constants.js";
+import { Platform, Pearl } from "./platform.js";
+
+/**
+ * Data-driven definitions for 5 playable levels.
+ * Each level configures BPM, player spawn, platforms, and collectible pearls.
+ */
+export const LEVEL_DEFINITIONS = [
+  {
+    id: 1,
+    name: "Tidepool Pulse",
+    bpm: 84,
+    spawn: { x: 56, y: 400 },
+    platforms: [
+      { x: 0, y: 460, width: 250, height: 80, type: PLATFORM_TYPES.SOLID },
+      { x: 300, y: 420, width: 140, height: 24, type: PLATFORM_TYPES.CORAL_ODD },
+      { x: 490, y: 380, width: 140, height: 24, type: PLATFORM_TYPES.CORAL_EVEN },
+      { x: 680, y: 340, width: 120, height: 24, type: PLATFORM_TYPES.SOLID },
+      { x: 830, y: 290, width: 90, height: 50, type: PLATFORM_TYPES.GOAL },
+    ],
+    pearls: [
+      [370, 385],
+      [560, 345],
+      [740, 305],
+    ],
+  },
+  {
+    id: 2,
+    name: "Anemone Alternation",
+    bpm: 96,
+    spawn: { x: 44, y: 410 },
+    platforms: [
+      { x: 0, y: 470, width: 170, height: 70, type: PLATFORM_TYPES.SOLID },
+      { x: 220, y: 420, width: 110, height: 22, type: PLATFORM_TYPES.CORAL_ODD },
+      { x: 375, y: 365, width: 110, height: 22, type: PLATFORM_TYPES.CORAL_EVEN },
+      { x: 530, y: 310, width: 110, height: 22, type: PLATFORM_TYPES.CORAL_ODD },
+      { x: 685, y: 255, width: 110, height: 22, type: PLATFORM_TYPES.CORAL_EVEN },
+      { x: 835, y: 210, width: 90, height: 50, type: PLATFORM_TYPES.GOAL },
+    ],
+    pearls: [
+      [275, 385],
+      [430, 330],
+      [585, 275],
+      [740, 220],
+    ],
+  },
+  {
+    id: 3,
+    name: "Drifting Kelp",
+    bpm: 102,
+    spawn: { x: 48, y: 390 },
+    platforms: [
+      { x: 0, y: 450, width: 170, height: 90, type: PLATFORM_TYPES.SOLID },
+      { x: 230, y: 400, width: 120, height: 22, type: PLATFORM_TYPES.MOVING, moveX: 45, speed: 1.4 },
+      { x: 430, y: 350, width: 110, height: 22, type: PLATFORM_TYPES.CORAL_ODD },
+      { x: 590, y: 300, width: 120, height: 22, type: PLATFORM_TYPES.MOVING, moveY: 45, speed: 1.7, offset: 1.1 },
+      { x: 760, y: 250, width: 80, height: 22, type: PLATFORM_TYPES.CORAL_EVEN },
+      { x: 855, y: 200, width: 80, height: 50, type: PLATFORM_TYPES.GOAL },
+    ],
+    pearls: [
+      [290, 360],
+      [485, 315],
+      [650, 235],
+      [800, 215],
+    ],
+  },
+  {
+    id: 4,
+    name: "Riptide Cadence",
+    bpm: 114,
+    spawn: { x: 40, y: 400 },
+    platforms: [
+      { x: 0, y: 460, width: 140, height: 80, type: PLATFORM_TYPES.SOLID },
+      { x: 185, y: 410, width: 95, height: 22, type: PLATFORM_TYPES.CORAL_ODD },
+      { x: 325, y: 355, width: 95, height: 22, type: PLATFORM_TYPES.CORAL_EVEN },
+      { x: 465, y: 400, width: 100, height: 22, type: PLATFORM_TYPES.SOLID },
+      { x: 605, y: 335, width: 95, height: 22, type: PLATFORM_TYPES.CORAL_ODD },
+      { x: 735, y: 270, width: 95, height: 22, type: PLATFORM_TYPES.CORAL_EVEN },
+      { x: 845, y: 195, width: 85, height: 50, type: PLATFORM_TYPES.GOAL },
+    ],
+    pearls: [
+      [232, 375],
+      [372, 320],
+      [515, 365],
+      [652, 300],
+      [782, 235],
+    ],
+  },
+  {
+    id: 5,
+    name: "Abyssal Symphony",
+    bpm: 124,
+    spawn: { x: 36, y: 420 },
+    platforms: [
+      { x: 0, y: 480, width: 120, height: 60, type: PLATFORM_TYPES.SOLID },
+      { x: 165, y: 420, width: 90, height: 20, type: PLATFORM_TYPES.CORAL_ODD },
+      { x: 295, y: 360, width: 100, height: 20, type: PLATFORM_TYPES.MOVING, moveY: 38, speed: 2.0 },
+      { x: 435, y: 310, width: 90, height: 20, type: PLATFORM_TYPES.CORAL_EVEN },
+      { x: 565, y: 260, width: 90, height: 20, type: PLATFORM_TYPES.CORAL_ODD },
+      { x: 695, y: 215, width: 95, height: 20, type: PLATFORM_TYPES.MOVING, moveX: 35, speed: 2.2, offset: 0.8 },
+      { x: 835, y: 165, width: 85, height: 50, type: PLATFORM_TYPES.GOAL },
+    ],
+    pearls: [
+      [210, 385],
+      [345, 305],
+      [480, 275],
+      [610, 225],
+      [742, 180],
+    ],
+  },
+];
+
+/**
+ * Instantiates a playable level from its definition.
+ */
+export function buildLevel(index) {
+  const def = LEVEL_DEFINITIONS[index];
+  return {
+    id: def.id,
+    name: def.name,
+    bpm: def.bpm,
+    spawn: { ...def.spawn },
+    platforms: def.platforms.map((p) => new Platform(p)),
+    pearls: def.pearls.map(([x, y]) => new Pearl(x, y)),
+  };
+}

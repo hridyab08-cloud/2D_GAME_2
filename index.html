@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G1437: Coral Metronome</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="game-canvas" width="960" height="540" aria-label="G1437: Coral Metronome"></canvas>
+    <div id="ui-overlay" class="hidden">
+      <div class="overlay-card">
+        <h1 id="overlay-title">G1437: Coral Metronome</h1>
+        <p id="overlay-subtitle">Move on the beat. Coral reefs shift with the tide.</p>
+        <p id="overlay-meta" class="meta"></p>
+        <button id="overlay-action" type="button">Play</button>
+      </div>
+    </div>
+    <div id="controls-bar">
+      <span><strong>Move:</strong> A/D or ←/→</span>
+      <span><strong>Jump:</strong> W / ↑ / Space</span>
+      <span><strong>Restart:</strong> R</span>
+      <span><strong>Mute:</strong> M</span>
+    </div>
+  </div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

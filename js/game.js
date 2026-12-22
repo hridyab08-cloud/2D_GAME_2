@@ -1,0 +1,178 @@
+import { GAME_WIDTH, GAME_HEIGHT, MAX_DELTA, GAME_STATES } from "./constants.js";
+import { Metronome } from "./metronome.js";
+import { Player } from "./player.js";
+import { resolvePlayerWorldCollisions, collectPearls } from "./collision.js";
+import { LEVEL_DEFINITIONS, buildLevel } from "./levels.js";
+import { GameState } from "./state.js";
+import { Renderer } from "./renderer.js";
+
+/**
+ * Main game controller wiring input, metronome, physics, collisions,
+ * game state, and the Canvas renderer.
+ */
+export class CoralMetronomeGame {
+  constructor(canvas, ui) {
+    this.canvas = canvas;
+    this.ui = ui;
+    this.renderer = new Renderer(canvas);
+    this.metronome = new Metronome(84, 4);
+    this.state = new GameState(LEVEL_DEFINITIONS.length);
+    this.player = new Player();
+    this.level = buildLevel(0);
+    this.worldBounds = { width: GAME_WIDTH, height: GAME_HEIGHT };
+
+    this.input = { left: false, right: false };
+    this.time = 0;
+    this.lastFrameTime = 0;
+    this.rafId = null;
+
+    this._bindEvents();
+    this._syncOverlay();
+  }
+
+  start() {
+    this.lastFrameTime = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(MAX_DELTA, (now - this.lastFrameTime) / 1000);
+      this.lastFrameTime = now;
+      this.update(dt);
+      this.renderer.render({
+        player: this.player,
+        level: this.level,
+        metronome: this.metronome,
+        state: this.state,
+        time: this.time,
+      });
+      this.rafId = requestAnimationFrame(tick);
+    };
+    this.rafId = requestAnimationFrame(tick);
+  }
+
+  loadLevel(index) {
+    this.level = buildLevel(index);
+    this.metronome.configure(this.level.bpm, 4);
+    this.player.reset(this.level.spawn.x, this.level.spawn.y);
+    this.state.startLevel(index, this.level.pearls.length);
+    this._syncOverlay();
+  }
+
+  restartLevel() {
+    this.state.recordFall();
+    this.loadLevel(this.state.levelIndex);
+  }
+
+  update(dt) {
+    this.time += dt;
+    this.metronome.update(dt);
+
+    if (this.state.mode !== GAME_STATES.PLAYING) {
+      return;
+    }
+
+    this.state.levelTime += dt;
+
+    for (const plat of this.level.platforms) {
+      plat.update(dt, this.time, this.metronome);
+    }
+    for (const pearl of this.level.pearls) {
+      pearl.update(this.time);
+    }
+
+    this.player.update(dt, this.input, this.metronome);
+
+    const { reachedGoal, fellOut } = resolvePlayerWorldCollisions(
+      this.player,
+      this.level.platforms,
+      dt,
+      this.worldBounds
+    );
+
+    const newPearls = collectPearls(this.player, this.level.pearls);
+    if (newPearls > 0) {
+      this.state.addPearls(newPearls);
+    }
+
+    if (fellOut) {
+      this.restartLevel();
+      return;
+    }
+
+    if (reachedGoal) {
+      if (this.state.hasNextLevel()) {
+        this.state.setMode(GAME_STATES.LEVEL_COMPLETE);
+      } else {
+        this.state.setMode(GAME_STATES.VICTORY);
+      }
+      this._syncOverlay();
+    }
+  }
+
+  _handleOverlayAction() {
+    this.metronome.unlockAudio();
+    if (this.state.mode === GAME_STATES.MENU || this.state.mode === GAME_STATES.VICTORY) {
+      this.state.startNewGame();
+      this.loadLevel(0);
+    } else if (this.state.mode === GAME_STATES.LEVEL_COMPLETE) {
+      this.loadLevel(this.state.levelIndex + 1);
+    } else if (this.state.mode === GAME_STATES.GAME_OVER) {
+      this.restartLevel();
+    }
+  }
+
+  _syncOverlay() {
+    const { overlay, title, subtitle, meta, action } = this.ui;
+    if (this.state.mode === GAME_STATES.PLAYING) {
+      overlay.classList.add("hidden");
+      return;
+    }
+
+    overlay.classList.remove("hidden");
+
+    if (this.state.mode === GAME_STATES.MENU) {
+      title.textContent = "G1437: Coral Metronome";
+      subtitle.textContent = "Red coral holds on odd beats. Blue coral holds on even beats.";
+      meta.textContent = "5 Playable Levels • Jump on the beat for a small boost";
+      action.textContent = "Play";
+    } else if (this.state.mode === GAME_STATES.LEVEL_COMPLETE) {
+      title.textContent = `Level ${this.level.id} Complete`;
+      subtitle.textContent = `Cleared "${this.level.name}" in ${this.state.levelTime.toFixed(1)}s.`;
+      meta.textContent = `Pearls: ${this.state.levelPearls}/${this.state.levelPearlTarget}`;
+      action.textContent = "Next Level";
+    } else if (this.state.mode === GAME_STATES.VICTORY) {
+      title.textContent = "Reef Complete!";
+      subtitle.textContent = "You cleared all 5 levels of G1437: Coral Metronome.";
+      meta.textContent = `Total Pearls: ${this.state.pearlsCollected} • Falls: ${this.state.deaths}`;
+      action.textContent = "Play Again";
+    }
+  }
+
+  _bindEvents() {
+    this.ui.action.addEventListener("click", () => this._handleOverlayAction());
+
+    window.addEventListener("keydown", (e) => {
+      if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space", " "].includes(e.key)) {
+        e.preventDefault();
+      }
+      this.metronome.unlockAudio();
+
+      if (e.code === "ArrowLeft" || e.code === "KeyA") this.input.left = true;
+      if (e.code === "ArrowRight" || e.code === "KeyD") this.input.right = true;
+      if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") {
+        if (this.state.mode === GAME_STATES.PLAYING) {
+          this.player.queueJump();
+        }
+      }
+      if (e.code === "KeyR" && this.state.mode === GAME_STATES.PLAYING) {
+        this.restartLevel();
+      }
+      if (e.code === "KeyM") {
+        this.metronome.toggleMute();
+      }
+    });
+
+    window.addEventListener("keyup", (e) => {
+      if (e.code === "ArrowLeft" || e.code === "KeyA") this.input.left = false;
+      if (e.code === "ArrowRight" || e.code === "KeyD") this.input.right = false;
+    });
+  }
+}
