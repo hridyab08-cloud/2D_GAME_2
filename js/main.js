@@ -8,6 +8,8 @@ window.addEventListener("DOMContentLoaded", () => {
     subtitle: document.getElementById("overlay-subtitle"),
     meta: document.getElementById("overlay-meta"),
     action: document.getElementById("overlay-action"),
+    levelsBtn: document.getElementById("overlay-levels-btn"),
+    levelGrid: document.getElementById("level-select-grid"),
   };
 
   const game = new CoralMetronomeGame(canvas, ui);

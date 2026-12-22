@@ -8,6 +8,8 @@ export class GameState {
     this.mode = GAME_STATES.MENU;
     this.levelIndex = 0;
     this.totalLevels = totalLevels;
+    this.unlockedCount = 1;
+    this.completed = new Set();
     this.pearlsCollected = 0;
     this.totalPearls = 0;
     this.levelPearls = 0;
@@ -35,6 +37,25 @@ export class GameState {
     this.levelPearlTarget = pearlTarget;
     this.levelTime = 0;
     this.mode = GAME_STATES.PLAYING;
+  }
+
+  markLevelComplete(index) {
+    this.completed.add(index);
+    if (index + 2 > this.unlockedCount) {
+      this.unlockedCount = Math.min(this.totalLevels, index + 2);
+    }
+  }
+
+  isLevelUnlocked(index) {
+    return index < this.unlockedCount;
+  }
+
+  isLevelCompleted(index) {
+    return this.completed.has(index);
+  }
+
+  getProgressSummary() {
+    return `${this.completed.size}/${this.totalLevels} Levels Completed`;
   }
 
   addPearls(count) {

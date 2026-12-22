@@ -105,6 +105,7 @@ export class CoralMetronomeGame {
     }
 
     if (reachedGoal) {
+      this.state.markLevelComplete(this.state.levelIndex);
       if (this.state.hasNextLevel()) {
         this.state.setMode(GAME_STATES.LEVEL_COMPLETE);
       } else {
@@ -126,29 +127,54 @@ export class CoralMetronomeGame {
     }
   }
 
+  _renderLevelGrid() {
+    const { levelGrid } = this.ui;
+    if (!levelGrid) return;
+    levelGrid.innerHTML = "";
+    LEVEL_DEFINITIONS.forEach((def, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      const unlocked = this.state.isLevelUnlocked(idx);
+      const done = this.state.isLevelCompleted(idx);
+      btn.className = `level-btn${done ? " completed" : ""}`;
+      btn.disabled = !unlocked;
+      btn.textContent = done ? `L${def.id} ✓` : unlocked ? `L${def.id}` : `L${def.id} 🔒`;
+      btn.title = unlocked ? def.name : "Locked";
+      btn.addEventListener("click", () => {
+        this.metronome.unlockAudio();
+        this.loadLevel(idx);
+      });
+      levelGrid.appendChild(btn);
+    });
+  }
+
   _syncOverlay() {
-    const { overlay, title, subtitle, meta, action } = this.ui;
+    const { overlay, title, subtitle, meta, action, levelGrid } = this.ui;
     if (this.state.mode === GAME_STATES.PLAYING) {
       overlay.classList.add("hidden");
       return;
     }
 
     overlay.classList.remove("hidden");
+    this._renderLevelGrid();
+    if (levelGrid) {
+      levelGrid.classList.remove("hidden");
+    }
 
     if (this.state.mode === GAME_STATES.MENU) {
       title.textContent = "G1437: Coral Metronome";
-      subtitle.textContent = "Red coral holds on odd beats. Blue coral holds on even beats.";
-      meta.textContent = "5 Playable Levels • Jump on the beat for a small boost";
+      subtitle.textContent = "Tune the metronome nodes to sync coral platforms and reach the GOAL.";
+      meta.textContent = `${this.state.getProgressSummary()} • Levels unlock sequentially`;
       action.textContent = "Play";
     } else if (this.state.mode === GAME_STATES.LEVEL_COMPLETE) {
       title.textContent = `Level ${this.level.id} Complete`;
       subtitle.textContent = `Cleared "${this.level.name}" in ${this.state.levelTime.toFixed(1)}s.`;
-      meta.textContent = `Pearls: ${this.state.levelPearls}/${this.state.levelPearlTarget}`;
+      meta.textContent = `Pearls: ${this.state.levelPearls}/${this.state.levelPearlTarget} • ${this.state.getProgressSummary()}`;
       action.textContent = "Next Level";
     } else if (this.state.mode === GAME_STATES.GAME_OVER) {
       title.textContent = "Tide Expired";
       subtitle.textContent = "Time ran out before reaching the reef goal.";
-      meta.textContent = `Adjust Node A (Q/E) & Node B (Z/C) weights to sync the coral.`;
+      meta.textContent = `Adjust Node A (Q/E), B (Z/C), C (1/2) to sync the coral.`;
       action.textContent = "Retry Level";
     } else if (this.state.mode === GAME_STATES.VICTORY) {
       title.textContent = "Abyssal Symphony Complete!";
@@ -160,6 +186,12 @@ export class CoralMetronomeGame {
 
   _bindEvents() {
     this.ui.action.addEventListener("click", () => this._handleOverlayAction());
+    if (this.ui.levelsBtn) {
+      this.ui.levelsBtn.addEventListener("click", () => {
+        this.state.setMode(GAME_STATES.MENU);
+        this._syncOverlay();
+      });
+    }
 
     window.addEventListener("keydown", (e) => {
       if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space", " "].includes(e.key)) {
