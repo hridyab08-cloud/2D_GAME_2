@@ -177,6 +177,8 @@ export class Renderer {
         ctx.restore();
       } else if (p.type === PLATFORM_TYPES.BARRIER) {
         ctx.save();
+        ctx.shadowColor = "rgba(255, 107, 107, 0.55)";
+        ctx.shadowBlur = 8 + metronome.pulse * 6;
         ctx.fillStyle = PALETTE.barrier;
         ctx.strokeStyle = "#ff6b6b";
         ctx.lineWidth = 2;
@@ -184,6 +186,10 @@ export class Renderer {
         ctx.roundRect(p.x, p.y, p.width, p.height, 6);
         ctx.fill();
         ctx.stroke();
+        ctx.shadowBlur = 0;
+        // Inner calcified shimmer stripe
+        ctx.fillStyle = "rgba(255, 107, 107, 0.45)";
+        ctx.fillRect(p.x + p.width / 2 - 2, p.y + 8, 4, p.height - 16);
         ctx.restore();
       } else if (p.type === PLATFORM_TYPES.GOAL) {
         ctx.fillStyle = `rgba(123, 241, 168, ${0.72 + metronome.pulse * 0.28})`;
@@ -246,6 +252,9 @@ export class Renderer {
 
     ctx.save();
     ctx.translate(cx, cy);
+    // Subtle forward tilt when running
+    const tilt = (player.vx / 265) * 0.12;
+    ctx.rotate(tilt);
     ctx.scale(1 / player.squash, player.squash);
 
     // Body
