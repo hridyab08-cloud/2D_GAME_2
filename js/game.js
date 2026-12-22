@@ -81,7 +81,7 @@ export class CoralMetronomeGame {
 
     this.player.update(dt, this.input, this.metronome);
 
-    const { reachedGoal, fellOut } = resolvePlayerWorldCollisions(
+    const { reachedGoal, fellOut, hitHazard } = resolvePlayerWorldCollisions(
       this.player,
       this.level.platforms,
       dt,
@@ -93,7 +93,7 @@ export class CoralMetronomeGame {
       this.state.addPearls(newPearls);
     }
 
-    if (fellOut) {
+    if (fellOut || hitHazard) {
       this.restartLevel();
       return;
     }

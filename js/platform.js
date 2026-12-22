@@ -24,13 +24,26 @@ export class Platform {
 
     this.active = true;
     this.solid = true;
+
+    // Unstable tile state (crumbles exactly 2.0 seconds after stepping)
+    this.crumbleDuration = 2.0;
+    this.crumbleTimer = 0;
+    this.crumbling = false;
+    this.crumbled = false;
+  }
+
+  triggerCrumble() {
+    if (this.type === PLATFORM_TYPES.UNSTABLE && !this.crumbling && !this.crumbled) {
+      this.crumbling = true;
+      this.crumbleTimer = 0;
+    }
   }
 
   update(dt, time, metronome) {
     const prevX = this.x;
     const prevY = this.y;
 
-    if (this.type === PLATFORM_TYPES.MOVING) {
+    if (this.type === PLATFORM_TYPES.MOVING || this.type === PLATFORM_TYPES.BARRIER) {
       const wave = Math.sin(time * this.speed + this.offset);
       this.x = this.baseX + this.moveX * wave;
       this.y = this.baseY + this.moveY * wave;
@@ -38,6 +51,18 @@ export class Platform {
 
     this.dx = this.x - prevX;
     this.dy = this.y - prevY;
+
+    if (this.type === PLATFORM_TYPES.UNSTABLE) {
+      if (this.crumbling && !this.crumbled) {
+        this.crumbleTimer += dt;
+        if (this.crumbleTimer >= this.crumbleDuration) {
+          this.crumbled = true;
+          this.solid = false;
+          this.active = false;
+        }
+      }
+      return;
+    }
 
     if (this.type === PLATFORM_TYPES.CORAL_ODD) {
       this.solid = metronome.isOddBeat();

@@ -120,6 +120,31 @@ export class Renderer {
         ctx.beginPath();
         ctx.roundRect(p.x, p.y, p.width, p.height, 6);
         ctx.fill();
+      } else if (p.type === PLATFORM_TYPES.UNSTABLE) {
+        if (p.crumbled) continue;
+        const progress = p.crumbling ? p.crumbleTimer / p.crumbleDuration : 0;
+        const shakeX = p.crumbling ? Math.sin(progress * 45) * 2.5 : 0;
+        ctx.save();
+        ctx.globalAlpha = 1 - progress * 0.45;
+        ctx.fillStyle = p.crumbling ? "#e76f51" : PALETTE.unstable;
+        ctx.beginPath();
+        ctx.roundRect(p.x + shakeX, p.y, p.width, p.height, 6);
+        ctx.fill();
+        if (p.crumbling) {
+          ctx.fillStyle = "#fff3b0";
+          ctx.fillRect(p.x + shakeX, p.y + p.height - 4, p.width * (1 - progress), 4);
+        }
+        ctx.restore();
+      } else if (p.type === PLATFORM_TYPES.BARRIER) {
+        ctx.save();
+        ctx.fillStyle = PALETTE.barrier;
+        ctx.strokeStyle = "#ff6b6b";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(p.x, p.y, p.width, p.height, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
       } else if (p.type === PLATFORM_TYPES.GOAL) {
         ctx.fillStyle = `rgba(123, 241, 168, ${0.72 + metronome.pulse * 0.28})`;
         ctx.beginPath();

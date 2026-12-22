@@ -24,9 +24,11 @@ export const GAME_STATES = Object.freeze({
 
 export const PLATFORM_TYPES = Object.freeze({
   SOLID: "solid",
-  CORAL_ODD: "coral_odd",   // Solid on odd beats (1, 3, 5...)
-  CORAL_EVEN: "coral_even", // Solid on even beats (2, 4, 6...)
+  CORAL_ODD: "coral_odd",   // Solid on odd beats (Node A)
+  CORAL_EVEN: "coral_even", // Solid on even beats (Node B)
   MOVING: "moving",
+  UNSTABLE: "unstable",     // Crumbles exactly 2 seconds after stepping on it
+  BARRIER: "barrier",       // Moving calcifying tide barrier (hazard)
   GOAL: "goal",
 });
 
@@ -38,6 +40,8 @@ export const PALETTE = {
   coralOdd: "#ff6b6b",
   coralEven: "#4cc9f0",
   moving: "#ffd166",
+  unstable: "#d4a373",
+  barrier: "#e0fbfc",
   goal: "#7bf1a8",
   pearl: "#fff3b0",
   player: "#f4f1de",

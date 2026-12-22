@@ -19,6 +19,7 @@ export function rectsOverlap(a, b) {
 export function resolvePlayerWorldCollisions(player, platforms, dt, worldBounds) {
   player.grounded = false;
   let reachedGoal = false;
+  let hitHazard = false;
 
   // Horizontal pass
   player.x += player.vx * dt;
@@ -28,6 +29,11 @@ export function resolvePlayerWorldCollisions(player, platforms, dt, worldBounds)
 
     if (plat.type === PLATFORM_TYPES.GOAL) {
       reachedGoal = true;
+      continue;
+    }
+
+    if (plat.type === PLATFORM_TYPES.BARRIER) {
+      hitHazard = true;
       continue;
     }
 
@@ -60,10 +66,18 @@ export function resolvePlayerWorldCollisions(player, platforms, dt, worldBounds)
       continue;
     }
 
+    if (plat.type === PLATFORM_TYPES.BARRIER) {
+      hitHazard = true;
+      continue;
+    }
+
     if (player.vy > 0) {
       player.y = plat.y - player.height;
       player.vy = 0;
       player.grounded = true;
+      if (plat.type === PLATFORM_TYPES.UNSTABLE) {
+        plat.triggerCrumble();
+      }
       // Carry player with moving platform
       player.x += plat.dx;
       player.y += plat.dy;
@@ -74,7 +88,7 @@ export function resolvePlayerWorldCollisions(player, platforms, dt, worldBounds)
   }
 
   const fellOut = player.y > worldBounds.height + 60;
-  return { reachedGoal, fellOut };
+  return { reachedGoal, fellOut, hitHazard };
 }
 
 /**
