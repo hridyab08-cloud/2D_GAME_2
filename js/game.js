@@ -5,16 +5,18 @@ import { resolvePlayerWorldCollisions, collectPearls } from "./collision.js";
 import { LEVEL_DEFINITIONS, buildLevel } from "./levels.js";
 import { GameState } from "./state.js";
 import { Renderer } from "./renderer.js";
+import { AudioManager } from "./audio.js";
 
 /**
  * Main game controller wiring input, metronome, physics, collisions,
- * game state, and the Canvas renderer.
+ * game state, audio, and the Canvas renderer.
  */
 export class CoralMetronomeGame {
   constructor(canvas, ui) {
     this.canvas = canvas;
     this.ui = ui;
     this.renderer = new Renderer(canvas);
+    this.audio = new AudioManager();
     this.metronome = new Metronome(84, 4);
     this.state = new GameState(LEVEL_DEFINITIONS.length);
     this.player = new Player();
@@ -91,14 +93,17 @@ export class CoralMetronomeGame {
     const newPearls = collectPearls(this.player, this.level.pearls);
     if (newPearls > 0) {
       this.state.addPearls(newPearls);
+      this.audio.playPearl();
     }
 
     if (fellOut || hitHazard) {
+      this.audio.playFail();
       this.restartLevel();
       return;
     }
 
     if (this.state.levelTime >= this.level.timeLimit) {
+      this.audio.playFail();
       this.state.setMode(GAME_STATES.GAME_OVER);
       this._syncOverlay();
       return;
@@ -107,16 +112,23 @@ export class CoralMetronomeGame {
     if (reachedGoal) {
       this.state.markLevelComplete(this.state.levelIndex);
       if (this.state.hasNextLevel()) {
+        this.audio.playLevelComplete();
         this.state.setMode(GAME_STATES.LEVEL_COMPLETE);
       } else {
+        this.audio.playVictory();
         this.state.setMode(GAME_STATES.VICTORY);
       }
       this._syncOverlay();
     }
   }
 
-  _handleOverlayAction() {
+  _unlockAllAudio() {
     this.metronome.unlockAudio();
+    this.audio.unlock(this.metronome.audioCtx);
+  }
+
+  _handleOverlayAction() {
+    this._unlockAllAudio();
     if (this.state.mode === GAME_STATES.MENU || this.state.mode === GAME_STATES.VICTORY) {
       this.state.startNewGame();
       this.loadLevel(0);
@@ -197,20 +209,22 @@ export class CoralMetronomeGame {
       if (["ArrowLeft", "ArrowRight", "ArrowUp", "Space", " "].includes(e.key)) {
         e.preventDefault();
       }
-      this.metronome.unlockAudio();
+      this._unlockAllAudio();
 
       if (e.code === "ArrowLeft" || e.code === "KeyA") this.input.left = true;
       if (e.code === "ArrowRight" || e.code === "KeyD") this.input.right = true;
       if (e.code === "ArrowUp" || e.code === "KeyW" || e.code === "Space") {
         if (this.state.mode === GAME_STATES.PLAYING) {
           this.player.queueJump();
+          this.audio.playJump(this.metronome.isOnBeatWindow());
         }
       }
       if (e.code === "KeyR" && this.state.mode === GAME_STATES.PLAYING) {
         this.restartLevel();
       }
       if (e.code === "KeyM") {
-        this.metronome.toggleMute();
+        const muted = this.metronome.toggleMute();
+        this.audio.setMuted(muted);
       }
       // Keyboard controls for sliding pendulum weights
       if (e.code === "KeyQ") this.metronome.nodeA.nudgeWeight(-0.08);
