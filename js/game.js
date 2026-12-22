@@ -298,14 +298,16 @@ export class CoralMetronomeGame {
       if (e.code === "KeyM") {
         this.toggleMuteAll();
       }
-      // Keyboard controls for sliding pendulum weights
-      if (e.code === "KeyQ") this.metronome.nodeA.nudgeWeight(-0.08);
-      if (e.code === "KeyE") this.metronome.nodeA.nudgeWeight(0.08);
-      if (e.code === "KeyZ") this.metronome.nodeB.nudgeWeight(-0.08);
-      if (e.code === "KeyC") this.metronome.nodeB.nudgeWeight(0.08);
-      if (this.metronome.nodeCEnabled) {
-        if (e.code === "Digit1") this.metronome.nodeC.nudgeWeight(-0.08);
-        if (e.code === "Digit2") this.metronome.nodeC.nudgeWeight(0.08);
+      // Keyboard controls for sliding pendulum weights (only while playing)
+      if (this.state.mode === GAME_STATES.PLAYING) {
+        if (e.code === "KeyQ") this.metronome.nodeA.nudgeWeight(-0.08);
+        if (e.code === "KeyE") this.metronome.nodeA.nudgeWeight(0.08);
+        if (e.code === "KeyZ") this.metronome.nodeB.nudgeWeight(-0.08);
+        if (e.code === "KeyC") this.metronome.nodeB.nudgeWeight(0.08);
+        if (this.metronome.nodeCEnabled) {
+          if (e.code === "Digit1") this.metronome.nodeC.nudgeWeight(-0.08);
+          if (e.code === "Digit2") this.metronome.nodeC.nudgeWeight(0.08);
+        }
       }
     });
 
@@ -338,7 +340,8 @@ export class CoralMetronomeGame {
     };
 
     this.canvas.addEventListener("mousedown", (ev) => {
-      this.metronome.unlockAudio();
+      this._unlockAllAudio();
+      if (this.state.mode !== GAME_STATES.PLAYING) return;
       const pos = toCanvasPos(ev);
       if (pos.y >= 12 && pos.y <= 106) {
         if (this.metronome.nodeCEnabled) {
