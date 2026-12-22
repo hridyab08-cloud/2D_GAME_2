@@ -19,7 +19,7 @@ export class Renderer {
     const { ctx } = this;
     const { player, level, metronome, state, time } = world;
 
-    this._drawBackground(time, metronome);
+    this._drawBackground(time, metronome, level.id);
     this._drawPlatforms(level.platforms, metronome);
     this._drawPearls(level.pearls, metronome);
     this._drawPlayer(player, metronome);
@@ -28,14 +28,26 @@ export class Renderer {
     void ctx;
   }
 
-  _drawBackground(time, metronome) {
+  _drawBackground(time, metronome, levelId = 1) {
     const { ctx } = this;
     const grad = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
-    grad.addColorStop(0, PALETTE.bgTop);
-    grad.addColorStop(0.65, "#083650");
-    grad.addColorStop(1, PALETTE.bgBottom);
+    if (levelId >= 4) {
+      grad.addColorStop(0, "#10324a");
+      grad.addColorStop(0.65, "#081f33");
+      grad.addColorStop(1, "#040f1a");
+    } else {
+      grad.addColorStop(0, PALETTE.bgTop);
+      grad.addColorStop(0.65, "#083650");
+      grad.addColorStop(1, PALETTE.bgBottom);
+    }
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+
+    // Occasional storm-lit surface flash on Level 4+
+    if (levelId >= 4 && Math.sin(time * 2.1) > 0.985) {
+      ctx.fillStyle = "rgba(180, 230, 255, 0.14)";
+      ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+    }
 
     // Soft caustic light shafts descending from the surface
     ctx.save();
