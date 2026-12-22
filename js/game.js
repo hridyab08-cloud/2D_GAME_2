@@ -149,6 +149,9 @@ export class CoralMetronomeGame {
 
   togglePause() {
     if (this.state.mode === GAME_STATES.PLAYING) {
+      this.input.left = false;
+      this.input.right = false;
+      this.draggingNode = null;
       this.state.setMode(GAME_STATES.PAUSED);
       this._syncOverlay();
     } else if (this.state.mode === GAME_STATES.PAUSED) {
@@ -309,6 +312,12 @@ export class CoralMetronomeGame {
     window.addEventListener("keyup", (e) => {
       if (e.code === "ArrowLeft" || e.code === "KeyA") this.input.left = false;
       if (e.code === "ArrowRight" || e.code === "KeyD") this.input.right = false;
+    });
+
+    window.addEventListener("blur", () => {
+      this.input.left = false;
+      this.input.right = false;
+      this.draggingNode = null;
     });
 
     // Mouse controls for dragging pendulum weights on the canvas
