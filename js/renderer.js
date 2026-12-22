@@ -199,47 +199,74 @@ export class Renderer {
     const { ctx } = this;
     ctx.save();
 
+    const remaining = Math.max(0, level.timeLimit - state.levelTime);
     ctx.fillStyle = PALETTE.hudText;
     ctx.textAlign = "left";
     ctx.font = "bold 16px 'Segoe UI', sans-serif";
     ctx.fillText(`Level ${level.id}/5: ${level.name}`, 20, 28);
 
     ctx.font = "14px 'Segoe UI', sans-serif";
-    ctx.fillStyle = "#b9e4f0";
+    ctx.fillStyle = remaining < 12 ? PALETTE.coralOdd : "#b9e4f0";
     ctx.fillText(
-      `Pearls: ${state.levelPearls}/${state.levelPearlTarget}   BPM: ${metronome.bpm}`,
+      `Pearls: ${state.levelPearls}/${state.levelPearlTarget}   Time: ${remaining.toFixed(1)}s`,
       20,
       50
     );
 
-    // Visual metronome beat pips (top-right)
-    const startX = GAME_WIDTH - 140;
-    const y = 30;
-    const beatInMeasure = metronome.getBeatInMeasure();
-    for (let i = 1; i <= metronome.beatsPerMeasure; i++) {
-      const isActive = i === beatInMeasure;
-      const isOdd = i % 2 === 1;
-      const radius = isActive ? 9 + metronome.pulse * 3 : 6;
-      ctx.beginPath();
-      ctx.arc(startX + (i - 1) * 30, y, radius, 0, Math.PI * 2);
-      ctx.fillStyle = isActive
-        ? isOdd
-          ? PALETTE.coralOdd
-          : PALETTE.coralEven
-        : "rgba(238, 248, 251, 0.28)";
-      ctx.fill();
-    }
+    // Two interactive pendulum node widgets (top-right)
+    this._drawPendulumWidget(metronome.nodeA, GAME_WIDTH - 220, 18, "Q/E");
+    this._drawPendulumWidget(metronome.nodeB, GAME_WIDTH - 105, 18, "Z/C");
 
-    // Legend below pips
-    ctx.textAlign = "right";
-    ctx.font = "12px 'Segoe UI', sans-serif";
-    ctx.fillStyle = metronome.isOddBeat() ? PALETTE.coralOdd : PALETTE.coralEven;
-    ctx.fillText(
-      metronome.isOddBeat() ? "ODD BEAT (Coral Red)" : "EVEN BEAT (Tide Blue)",
-      GAME_WIDTH - 20,
-      54
-    );
+    ctx.restore();
+  }
 
+  _drawPendulumWidget(node, x, y, keysHint) {
+    const { ctx } = this;
+    const armLen = 58;
+    const isActive = node.isActiveBeat();
+
+    ctx.save();
+    // Panel backing
+    ctx.fillStyle = "rgba(6, 33, 52, 0.72)";
+    ctx.strokeStyle = isActive ? node.color : "rgba(238, 248, 251, 0.2)";
+    ctx.lineWidth = isActive ? 2 : 1;
+    ctx.beginPath();
+    ctx.roundRect(x - 42, y - 6, 84, 92, 10);
+    ctx.fill();
+    ctx.stroke();
+
+    // Label & BPM
+    ctx.fillStyle = node.color;
+    ctx.font = "bold 11px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`${node.label} ${node.bpm}`, x, y + 8);
+
+    // Pendulum arm & sliding weight
+    const pivotY = y + 18;
+    ctx.translate(x, pivotY);
+    ctx.rotate(node.swingAngle);
+
+    ctx.strokeStyle = "rgba(238, 248, 251, 0.7)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(0, armLen);
+    ctx.stroke();
+
+    const weightY = 12 + node.weight * (armLen - 16);
+    ctx.fillStyle = isActive ? node.color : "#9fd0de";
+    ctx.beginPath();
+    ctx.roundRect(-9, weightY - 6, 18, 12, 4);
+    ctx.fill();
+
+    ctx.restore();
+
+    // Key hint below widget
+    ctx.save();
+    ctx.fillStyle = "rgba(190, 224, 236, 0.75)";
+    ctx.font = "10px 'Segoe UI', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(`drag / ${keysHint}`, x, y + 81);
     ctx.restore();
   }
 }

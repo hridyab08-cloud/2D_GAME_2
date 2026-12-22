@@ -22,6 +22,7 @@ export class CoralMetronomeGame {
     this.worldBounds = { width: GAME_WIDTH, height: GAME_HEIGHT };
 
     this.input = { left: false, right: false };
+    this.draggingNode = null;
     this.time = 0;
     this.lastFrameTime = 0;
     this.rafId = null;
@@ -50,7 +51,7 @@ export class CoralMetronomeGame {
 
   loadLevel(index) {
     this.level = buildLevel(index);
-    this.metronome.configure(this.level.bpm, 4);
+    this.metronome.configure(this.level);
     this.player.reset(this.level.spawn.x, this.level.spawn.y);
     this.state.startLevel(index, this.level.pearls.length);
     this._syncOverlay();
@@ -97,6 +98,12 @@ export class CoralMetronomeGame {
       return;
     }
 
+    if (this.state.levelTime >= this.level.timeLimit) {
+      this.state.setMode(GAME_STATES.GAME_OVER);
+      this._syncOverlay();
+      return;
+    }
+
     if (reachedGoal) {
       if (this.state.hasNextLevel()) {
         this.state.setMode(GAME_STATES.LEVEL_COMPLETE);
@@ -138,6 +145,11 @@ export class CoralMetronomeGame {
       subtitle.textContent = `Cleared "${this.level.name}" in ${this.state.levelTime.toFixed(1)}s.`;
       meta.textContent = `Pearls: ${this.state.levelPearls}/${this.state.levelPearlTarget}`;
       action.textContent = "Next Level";
+    } else if (this.state.mode === GAME_STATES.GAME_OVER) {
+      title.textContent = "Tide Expired";
+      subtitle.textContent = "Time ran out before reaching the reef goal.";
+      meta.textContent = `Adjust Node A (Q/E) & Node B (Z/C) weights to sync the coral.`;
+      action.textContent = "Retry Level";
     } else if (this.state.mode === GAME_STATES.VICTORY) {
       title.textContent = "Reef Complete!";
       subtitle.textContent = "You cleared all 5 levels of G1437: Coral Metronome.";
@@ -168,11 +180,58 @@ export class CoralMetronomeGame {
       if (e.code === "KeyM") {
         this.metronome.toggleMute();
       }
+      // Keyboard controls for sliding pendulum weights
+      if (e.code === "KeyQ") this.metronome.nodeA.nudgeWeight(-0.08);
+      if (e.code === "KeyE") this.metronome.nodeA.nudgeWeight(0.08);
+      if (e.code === "KeyZ") this.metronome.nodeB.nudgeWeight(-0.08);
+      if (e.code === "KeyC") this.metronome.nodeB.nudgeWeight(0.08);
     });
 
     window.addEventListener("keyup", (e) => {
       if (e.code === "ArrowLeft" || e.code === "KeyA") this.input.left = false;
       if (e.code === "ArrowRight" || e.code === "KeyD") this.input.right = false;
+    });
+
+    // Mouse controls for dragging pendulum weights on the canvas
+    const toCanvasPos = (ev) => {
+      const rect = this.canvas.getBoundingClientRect();
+      return {
+        x: ((ev.clientX - rect.left) / rect.width) * GAME_WIDTH,
+        y: ((ev.clientY - rect.top) / rect.height) * GAME_HEIGHT,
+      };
+    };
+
+    const applyDrag = (pos) => {
+      if (!this.draggingNode) return;
+      const topY = 48;
+      const bottomY = 92;
+      const normalized = (pos.y - topY) / (bottomY - topY);
+      this.draggingNode.setWeight(normalized);
+    };
+
+    this.canvas.addEventListener("mousedown", (ev) => {
+      this.metronome.unlockAudio();
+      const pos = toCanvasPos(ev);
+      const ax = GAME_WIDTH - 220;
+      const bx = GAME_WIDTH - 105;
+      if (pos.y >= 12 && pos.y <= 106) {
+        if (Math.abs(pos.x - ax) <= 44) {
+          this.draggingNode = this.metronome.nodeA;
+          applyDrag(pos);
+        } else if (Math.abs(pos.x - bx) <= 44) {
+          this.draggingNode = this.metronome.nodeB;
+          applyDrag(pos);
+        }
+      }
+    });
+
+    window.addEventListener("mousemove", (ev) => {
+      if (!this.draggingNode) return;
+      applyDrag(toCanvasPos(ev));
+    });
+
+    window.addEventListener("mouseup", () => {
+      this.draggingNode = null;
     });
   }
 }
