@@ -7,6 +7,7 @@ export class Renderer {
   constructor(canvas) {
     this.canvas = canvas;
     this.ctx = canvas.getContext("2d");
+    this.bgGradients = {};
     this.bubbles = Array.from({ length: 24 }, (_, i) => ({
       x: (i * 97) % GAME_WIDTH,
       y: (i * 53) % GAME_HEIGHT,
@@ -31,23 +32,25 @@ export class Renderer {
     this._drawPearls(level.pearls, metronome);
     this._drawPlayer(player, metronome);
     this._drawHUD(level, metronome, state);
-
-    void ctx;
   }
 
   _drawBackground(time, metronome, levelId = 1) {
     const { ctx } = this;
-    const grad = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
-    if (levelId >= 4) {
-      grad.addColorStop(0, "#10324a");
-      grad.addColorStop(0.65, "#081f33");
-      grad.addColorStop(1, "#040f1a");
-    } else {
-      grad.addColorStop(0, PALETTE.bgTop);
-      grad.addColorStop(0.65, "#083650");
-      grad.addColorStop(1, PALETTE.bgBottom);
+    const themeKey = levelId >= 4 ? "storm" : "reef";
+    if (!this.bgGradients[themeKey]) {
+      const grad = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
+      if (themeKey === "storm") {
+        grad.addColorStop(0, "#10324a");
+        grad.addColorStop(0.65, "#081f33");
+        grad.addColorStop(1, "#040f1a");
+      } else {
+        grad.addColorStop(0, PALETTE.bgTop);
+        grad.addColorStop(0.65, "#083650");
+        grad.addColorStop(1, PALETTE.bgBottom);
+      }
+      this.bgGradients[themeKey] = grad;
     }
-    ctx.fillStyle = grad;
+    ctx.fillStyle = this.bgGradients[themeKey];
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
     // Occasional storm-lit surface flash on Level 4+
