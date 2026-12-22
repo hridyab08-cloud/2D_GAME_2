@@ -90,32 +90,69 @@ body {
 
 .overlay-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   margin-top: 8px;
 }
 
+.overlay-panel {
+  margin: 10px 0 4px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: rgba(6, 33, 52, 0.8);
+  border: 1px solid rgba(56, 228, 197, 0.28);
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+  text-align: left;
+  line-height: 1.5;
+}
+
+.overlay-panel.hidden {
+  display: none;
+}
+
+.hud-btn {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 228, 197, 0.35);
+  background: rgba(8, 39, 59, 0.85);
+  color: var(--ink-light);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.hud-btn:hover {
+  border-color: var(--teal-glow);
+}
+
 #overlay-action,
-#overlay-levels-btn {
-  padding: 10px 24px;
+#overlay-levels-btn,
+#overlay-help-btn,
+#overlay-settings-btn {
+  padding: 8px 18px;
   border: none;
   border-radius: 999px;
   background: linear-gradient(135deg, var(--coral-warm), #ff8f6b);
   color: #fff;
-  font-size: 0.96rem;
+  font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
   transition: transform 0.12s ease, filter 0.12s ease;
 }
 
-#overlay-levels-btn.secondary {
+#overlay-levels-btn.secondary,
+#overlay-help-btn.secondary,
+#overlay-settings-btn.secondary {
   background: rgba(56, 228, 197, 0.16);
   border: 1px solid rgba(56, 228, 197, 0.45);
   color: var(--teal-glow);
 }
 
 #overlay-action:hover,
-#overlay-levels-btn:hover {
+#overlay-levels-btn:hover,
+#overlay-help-btn:hover,
+#overlay-settings-btn:hover {
   transform: translateY(-1px);
   filter: brightness(1.08);
 }

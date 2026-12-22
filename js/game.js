@@ -129,13 +129,34 @@ export class CoralMetronomeGame {
 
   _handleOverlayAction() {
     this._unlockAllAudio();
-    if (this.state.mode === GAME_STATES.MENU || this.state.mode === GAME_STATES.VICTORY) {
+    if (this.state.mode === GAME_STATES.PAUSED) {
+      this.state.setMode(GAME_STATES.PLAYING);
+      this._syncOverlay();
+    } else if (this.state.mode === GAME_STATES.MENU || this.state.mode === GAME_STATES.VICTORY) {
       this.state.startNewGame();
       this.loadLevel(0);
     } else if (this.state.mode === GAME_STATES.LEVEL_COMPLETE) {
       this.loadLevel(this.state.levelIndex + 1);
     } else if (this.state.mode === GAME_STATES.GAME_OVER) {
       this.restartLevel();
+    }
+  }
+
+  togglePause() {
+    if (this.state.mode === GAME_STATES.PLAYING) {
+      this.state.setMode(GAME_STATES.PAUSED);
+      this._syncOverlay();
+    } else if (this.state.mode === GAME_STATES.PAUSED) {
+      this.state.setMode(GAME_STATES.PLAYING);
+      this._syncOverlay();
+    }
+  }
+
+  toggleMuteAll() {
+    const muted = this.metronome.toggleMute();
+    this.audio.setMuted(muted);
+    if (this.ui.muteBtn) {
+      this.ui.muteBtn.textContent = muted ? "Unmute (M)" : "Mute (M)";
     }
   }
 
@@ -178,6 +199,11 @@ export class CoralMetronomeGame {
       subtitle.textContent = "Tune the metronome nodes to sync coral platforms and reach the GOAL.";
       meta.textContent = `${this.state.getProgressSummary()} • Levels unlock sequentially`;
       action.textContent = "Play";
+    } else if (this.state.mode === GAME_STATES.PAUSED) {
+      title.textContent = "Paused";
+      subtitle.textContent = `Level ${this.level.id}: ${this.level.name}`;
+      meta.textContent = `Pearls: ${this.state.levelPearls}/${this.state.levelPearlTarget} • Press P or Resume to continue`;
+      action.textContent = "Resume";
     } else if (this.state.mode === GAME_STATES.LEVEL_COMPLETE) {
       title.textContent = `Level ${this.level.id} Complete`;
       subtitle.textContent = `Cleared "${this.level.name}" in ${this.state.levelTime.toFixed(1)}s.`;
@@ -200,9 +226,44 @@ export class CoralMetronomeGame {
     this.ui.action.addEventListener("click", () => this._handleOverlayAction());
     if (this.ui.levelsBtn) {
       this.ui.levelsBtn.addEventListener("click", () => {
+        if (this.ui.panel) this.ui.panel.classList.add("hidden");
         this.state.setMode(GAME_STATES.MENU);
         this._syncOverlay();
       });
+    }
+    if (this.ui.helpBtn) {
+      this.ui.helpBtn.addEventListener("click", () => {
+        if (!this.ui.panel) return;
+        this.ui.panel.classList.remove("hidden");
+        this.ui.panel.innerHTML =
+          "<strong>How to Play:</strong><br/>" +
+          "• Move: <code>A/D</code> or <code>←/→</code> &nbsp;|&nbsp; Jump: <code>W/↑/Space</code><br/>" +
+          "• Tune metronome weights: drag them or press <code>Q/E</code> (A), <code>Z/C</code> (B), <code>1/2</code> (C)<br/>" +
+          "• Avoid calcifying barriers & don't linger on crumbling tiles (2s timer).";
+      });
+    }
+    if (this.ui.settingsBtn) {
+      this.ui.settingsBtn.addEventListener("click", () => {
+        if (!this.ui.panel) return;
+        this.ui.panel.classList.remove("hidden");
+        const audioState = this.metronome.muted ? "Muted" : "On";
+        this.ui.panel.innerHTML =
+          `<strong>Settings:</strong> Audio is currently <strong>${audioState}</strong>.<br/>` +
+          "Press <code>M</code> or click <strong>Mute</strong> below the canvas to toggle audio.";
+      });
+    }
+    if (this.ui.pauseBtn) {
+      this.ui.pauseBtn.addEventListener("click", () => this.togglePause());
+    }
+    if (this.ui.restartBtn) {
+      this.ui.restartBtn.addEventListener("click", () => {
+        if (this.state.mode === GAME_STATES.PLAYING || this.state.mode === GAME_STATES.PAUSED) {
+          this.restartLevel();
+        }
+      });
+    }
+    if (this.ui.muteBtn) {
+      this.ui.muteBtn.addEventListener("click", () => this.toggleMuteAll());
     }
 
     window.addEventListener("keydown", (e) => {
@@ -219,12 +280,14 @@ export class CoralMetronomeGame {
           this.audio.playJump(this.metronome.isOnBeatWindow());
         }
       }
+      if (e.code === "KeyP" || e.code === "Escape") {
+        this.togglePause();
+      }
       if (e.code === "KeyR" && this.state.mode === GAME_STATES.PLAYING) {
         this.restartLevel();
       }
       if (e.code === "KeyM") {
-        const muted = this.metronome.toggleMute();
-        this.audio.setMuted(muted);
+        this.toggleMuteAll();
       }
       // Keyboard controls for sliding pendulum weights
       if (e.code === "KeyQ") this.metronome.nodeA.nudgeWeight(-0.08);
