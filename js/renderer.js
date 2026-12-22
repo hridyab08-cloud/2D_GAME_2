@@ -32,11 +32,64 @@ export class Renderer {
     const { ctx } = this;
     const grad = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
     grad.addColorStop(0, PALETTE.bgTop);
+    grad.addColorStop(0.65, "#083650");
     grad.addColorStop(1, PALETTE.bgBottom);
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
 
-    // Subtle beat-reactive underwater vignette glow
+    // Soft caustic light shafts descending from the surface
+    ctx.save();
+    for (let i = 0; i < 4; i++) {
+      const sway = Math.sin(time * 0.4 + i * 1.7) * 28;
+      const x = 140 + i * 230 + sway;
+      const rayGrad = ctx.createLinearGradient(x, 0, x, GAME_HEIGHT * 0.85);
+      rayGrad.addColorStop(0, "rgba(130, 235, 255, 0.11)");
+      rayGrad.addColorStop(1, "rgba(130, 235, 255, 0)");
+      ctx.fillStyle = rayGrad;
+      ctx.beginPath();
+      ctx.moveTo(x - 36, 0);
+      ctx.lineTo(x + 36, 0);
+      ctx.lineTo(x + 115, GAME_HEIGHT * 0.85);
+      ctx.lineTo(x - 75, GAME_HEIGHT * 0.85);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
+    // Distant coral reef silhouette ridge
+    ctx.fillStyle = "rgba(4, 24, 38, 0.55)";
+    ctx.beginPath();
+    ctx.moveTo(0, GAME_HEIGHT);
+    for (let x = 0; x <= GAME_WIDTH; x += 60) {
+      const h = 44 + Math.sin(x * 0.015) * 22 + Math.cos(x * 0.037) * 14;
+      ctx.lineTo(x, GAME_HEIGHT - h);
+    }
+    ctx.lineTo(GAME_WIDTH, GAME_HEIGHT);
+    ctx.closePath();
+    ctx.fill();
+
+    // Swaying background kelp strands
+    ctx.save();
+    ctx.strokeStyle = "rgba(38, 166, 154, 0.28)";
+    ctx.lineWidth = 6;
+    ctx.lineCap = "round";
+    for (let i = 0; i < 7; i++) {
+      const baseX = 70 + i * 140;
+      const kelpHeight = 95 + (i % 3) * 35;
+      const tipSway = Math.sin(time * 1.4 + i) * 16;
+      ctx.beginPath();
+      ctx.moveTo(baseX, GAME_HEIGHT);
+      ctx.quadraticCurveTo(
+        baseX + tipSway * 0.5,
+        GAME_HEIGHT - kelpHeight * 0.55,
+        baseX + tipSway,
+        GAME_HEIGHT - kelpHeight
+      );
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Subtle beat-reactive underwater glow
     if (metronome.pulse > 0.05) {
       ctx.fillStyle = `rgba(56, 228, 197, ${metronome.pulse * 0.06})`;
       ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
