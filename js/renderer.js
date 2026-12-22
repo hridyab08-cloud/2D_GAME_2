@@ -13,6 +13,13 @@ export class Renderer {
       r: 2 + (i % 5),
       speed: 14 + (i % 4) * 8,
     }));
+    this.particles = Array.from({ length: 18 }, (_, i) => ({
+      x: (i * 131) % GAME_WIDTH,
+      y: (i * 73) % GAME_HEIGHT,
+      r: 1.2 + (i % 3) * 0.6,
+      speed: 8 + (i % 5) * 4,
+      hue: i % 2 === 0 ? "rgba(56, 228, 197, 0.35)" : "rgba(255, 209, 102, 0.28)",
+    }));
   }
 
   render(world) {
@@ -116,6 +123,17 @@ export class Renderer {
       ctx.arc(b.x + Math.sin(time + b.r) * 6, wrappedY, b.r, 0, Math.PI * 2);
       ctx.fill();
     }
+
+    // Floating bioluminescent particles
+    for (const pt of this.particles) {
+      const px = (pt.x + Math.sin(time * 0.7 + pt.r) * 18 + GAME_WIDTH) % GAME_WIDTH;
+      const py = (pt.y - time * pt.speed) % GAME_HEIGHT;
+      const wrappedY = py < 0 ? py + GAME_HEIGHT : py;
+      ctx.fillStyle = pt.hue;
+      ctx.beginPath();
+      ctx.arc(px, wrappedY, pt.r + metronome.pulse * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 
   _drawPlatforms(platforms, metronome) {
@@ -143,6 +161,16 @@ export class Renderer {
         ctx.roundRect(p.x + shakeX, p.y, p.width, p.height, 6);
         ctx.fill();
         if (p.crumbling) {
+          // Fracture crack lines while crumbling
+          ctx.strokeStyle = "rgba(6, 33, 52, 0.75)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(p.x + shakeX + p.width * 0.3, p.y);
+          ctx.lineTo(p.x + shakeX + p.width * 0.42, p.y + p.height * 0.6);
+          ctx.moveTo(p.x + shakeX + p.width * 0.68, p.y);
+          ctx.lineTo(p.x + shakeX + p.width * 0.56, p.y + p.height * 0.75);
+          ctx.stroke();
+
           ctx.fillStyle = "#fff3b0";
           ctx.fillRect(p.x + shakeX, p.y + p.height - 4, p.width * (1 - progress), 4);
         }
@@ -175,10 +203,15 @@ export class Renderer {
               : PALETTE.coralEven;
         ctx.save();
         ctx.globalAlpha = p.solid ? 1 : 0.22;
+        if (p.solid) {
+          ctx.shadowColor = baseColor;
+          ctx.shadowBlur = 10 + metronome.pulse * 8;
+        }
         ctx.fillStyle = baseColor;
         ctx.beginPath();
         ctx.roundRect(p.x, p.y, p.width, p.height, 8);
         ctx.fill();
+        ctx.shadowBlur = 0;
 
         if (!p.solid) {
           ctx.strokeStyle = baseColor;
