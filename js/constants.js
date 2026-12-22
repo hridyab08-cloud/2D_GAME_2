@@ -10,8 +10,8 @@ export const PHYSICS = {
   airAccel: 1450,
   friction: 2100,
   jumpVelocity: -520,
-  coyoteTime: 0.11,
-  jumpBufferTime: 0.12,
+  coyoteTime: 0.13,
+  jumpBufferTime: 0.13,
 };
 
 export const GAME_STATES = Object.freeze({
