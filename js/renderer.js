@@ -155,8 +155,12 @@ export class Renderer {
         ctx.textAlign = "center";
         ctx.fillText("GOAL", p.x + p.width / 2, p.y + p.height / 2 + 5);
       } else {
-        const isOdd = p.type === PLATFORM_TYPES.CORAL_ODD;
-        const baseColor = isOdd ? PALETTE.coralOdd : PALETTE.coralEven;
+        const baseColor =
+          p.type === PLATFORM_TYPES.CORAL_ODD
+            ? PALETTE.coralOdd
+            : p.type === PLATFORM_TYPES.CORAL_C
+              ? PALETTE.coralC
+              : PALETTE.coralEven;
         ctx.save();
         ctx.globalAlpha = p.solid ? 1 : 0.22;
         ctx.fillStyle = baseColor;
@@ -238,9 +242,15 @@ export class Renderer {
       50
     );
 
-    // Two interactive pendulum node widgets (top-right)
-    this._drawPendulumWidget(metronome.nodeA, GAME_WIDTH - 220, 18, "Q/E");
-    this._drawPendulumWidget(metronome.nodeB, GAME_WIDTH - 105, 18, "Z/C");
+    // Interactive pendulum node widgets (top-right)
+    if (metronome.nodeCEnabled) {
+      this._drawPendulumWidget(metronome.nodeA, GAME_WIDTH - 280, 18, "Q/E");
+      this._drawPendulumWidget(metronome.nodeB, GAME_WIDTH - 178, 18, "Z/C");
+      this._drawPendulumWidget(metronome.nodeC, GAME_WIDTH - 76, 18, "1/2");
+    } else {
+      this._drawPendulumWidget(metronome.nodeA, GAME_WIDTH - 220, 18, "Q/E");
+      this._drawPendulumWidget(metronome.nodeB, GAME_WIDTH - 105, 18, "Z/C");
+    }
 
     // Introductory hint bar (shown on levels that define a hint)
     if (level.hint) {

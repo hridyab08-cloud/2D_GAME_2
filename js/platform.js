@@ -70,6 +70,9 @@ export class Platform {
     } else if (this.type === PLATFORM_TYPES.CORAL_EVEN) {
       this.solid = metronome.isEvenBeat();
       this.active = this.solid;
+    } else if (this.type === PLATFORM_TYPES.CORAL_C) {
+      this.solid = metronome.isNodeCBeat();
+      this.active = this.solid;
     } else {
       this.solid = true;
       this.active = true;

@@ -79,6 +79,8 @@ export class Metronome {
   constructor() {
     this.nodeA = new MetronomeNode("A", "Node A", "#ff6b6b", { minBpm: 60, maxBpm: 140, weight: 0.45 });
     this.nodeB = new MetronomeNode("B", "Node B", "#4cc9f0", { minBpm: 60, maxBpm: 140, weight: 0.55, phaseOffset: 0.5 });
+    this.nodeC = new MetronomeNode("C", "Node C", "#c77dff", { minBpm: 60, maxBpm: 140, weight: 0.5, phaseOffset: 0.25 });
+    this.nodeCEnabled = false;
     this.muted = false;
     this.audioCtx = null;
   }
@@ -88,7 +90,8 @@ export class Metronome {
   }
 
   get pulse() {
-    return Math.max(this.nodeA.pulse, this.nodeB.pulse);
+    const base = Math.max(this.nodeA.pulse, this.nodeB.pulse);
+    return this.nodeCEnabled ? Math.max(base, this.nodeC.pulse) : base;
   }
 
   configure(levelConfig) {
@@ -101,6 +104,16 @@ export class Metronome {
     this.nodeB.minBpm = cfgB.minBpm ?? 60;
     this.nodeB.maxBpm = cfgB.maxBpm ?? 140;
     this.nodeB.reset({ weight: cfgB.weight ?? 0.55, phaseOffset: cfgB.phaseOffset ?? 0.5 });
+
+    if (levelConfig?.nodeC) {
+      this.nodeCEnabled = true;
+      const cfgC = levelConfig.nodeC;
+      this.nodeC.minBpm = cfgC.minBpm ?? 60;
+      this.nodeC.maxBpm = cfgC.maxBpm ?? 140;
+      this.nodeC.reset({ weight: cfgC.weight ?? 0.5, phaseOffset: cfgC.phaseOffset ?? 0.25 });
+    } else {
+      this.nodeCEnabled = false;
+    }
   }
 
   unlockAudio() {
@@ -124,13 +137,24 @@ export class Metronome {
     return this.nodeB.isActiveBeat();
   }
 
+  isNodeCBeat() {
+    return this.nodeCEnabled && this.nodeC.isActiveBeat();
+  }
+
   isOnBeatWindow(tolerance = 0.14) {
-    return this.nodeA.isOnBeatWindow(tolerance) || this.nodeB.isOnBeatWindow(tolerance);
+    return (
+      this.nodeA.isOnBeatWindow(tolerance) ||
+      this.nodeB.isOnBeatWindow(tolerance) ||
+      (this.nodeCEnabled && this.nodeC.isOnBeatWindow(tolerance))
+    );
   }
 
   update(dt) {
     this.nodeA.update(dt, () => this._playTick(520, 260, 0.09));
     this.nodeB.update(dt, () => this._playTick(390, 195, 0.07));
+    if (this.nodeCEnabled) {
+      this.nodeC.update(dt, () => this._playTick(660, 330, 0.06));
+    }
   }
 
   _playTick(startFreq, endFreq, volume) {

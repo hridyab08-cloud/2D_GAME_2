@@ -185,6 +185,10 @@ export class CoralMetronomeGame {
       if (e.code === "KeyE") this.metronome.nodeA.nudgeWeight(0.08);
       if (e.code === "KeyZ") this.metronome.nodeB.nudgeWeight(-0.08);
       if (e.code === "KeyC") this.metronome.nodeB.nudgeWeight(0.08);
+      if (this.metronome.nodeCEnabled) {
+        if (e.code === "Digit1") this.metronome.nodeC.nudgeWeight(-0.08);
+        if (e.code === "Digit2") this.metronome.nodeC.nudgeWeight(0.08);
+      }
     });
 
     window.addEventListener("keyup", (e) => {
@@ -212,16 +216,23 @@ export class CoralMetronomeGame {
     this.canvas.addEventListener("mousedown", (ev) => {
       this.metronome.unlockAudio();
       const pos = toCanvasPos(ev);
-      const ax = GAME_WIDTH - 220;
-      const bx = GAME_WIDTH - 105;
       if (pos.y >= 12 && pos.y <= 106) {
-        if (Math.abs(pos.x - ax) <= 44) {
-          this.draggingNode = this.metronome.nodeA;
-          applyDrag(pos);
-        } else if (Math.abs(pos.x - bx) <= 44) {
-          this.draggingNode = this.metronome.nodeB;
-          applyDrag(pos);
+        if (this.metronome.nodeCEnabled) {
+          if (Math.abs(pos.x - (GAME_WIDTH - 280)) <= 44) {
+            this.draggingNode = this.metronome.nodeA;
+          } else if (Math.abs(pos.x - (GAME_WIDTH - 178)) <= 44) {
+            this.draggingNode = this.metronome.nodeB;
+          } else if (Math.abs(pos.x - (GAME_WIDTH - 76)) <= 44) {
+            this.draggingNode = this.metronome.nodeC;
+          }
+        } else {
+          if (Math.abs(pos.x - (GAME_WIDTH - 220)) <= 44) {
+            this.draggingNode = this.metronome.nodeA;
+          } else if (Math.abs(pos.x - (GAME_WIDTH - 105)) <= 44) {
+            this.draggingNode = this.metronome.nodeB;
+          }
         }
+        applyDrag(pos);
       }
     });
 
