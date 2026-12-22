@@ -217,6 +217,18 @@ export class Renderer {
     this._drawPendulumWidget(metronome.nodeA, GAME_WIDTH - 220, 18, "Q/E");
     this._drawPendulumWidget(metronome.nodeB, GAME_WIDTH - 105, 18, "Z/C");
 
+    // Introductory hint bar (shown on levels that define a hint)
+    if (level.hint) {
+      ctx.fillStyle = "rgba(6, 33, 52, 0.72)";
+      ctx.beginPath();
+      ctx.roundRect(20, 62, 610, 26, 8);
+      ctx.fill();
+      ctx.fillStyle = "#d4f5f0";
+      ctx.font = "12px 'Segoe UI', sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(level.hint, 32, 79);
+    }
+
     ctx.restore();
   }
 
