@@ -19,6 +19,11 @@ export class CoralMetronomeGame {
     this.audio = new AudioManager();
     this.metronome = new Metronome(84, 4);
     this.state = new GameState(LEVEL_DEFINITIONS.length);
+    this.metronome.muted = this.state.muted;
+    this.audio.setMuted(this.state.muted);
+    if (this.ui.muteBtn) {
+      this.ui.muteBtn.textContent = this.state.muted ? "Unmute (M)" : "Mute (M)";
+    }
     this.player = new Player();
     this.level = buildLevel(0);
     this.worldBounds = { width: GAME_WIDTH, height: GAME_HEIGHT };
@@ -155,6 +160,7 @@ export class CoralMetronomeGame {
   toggleMuteAll() {
     const muted = this.metronome.toggleMute();
     this.audio.setMuted(muted);
+    this.state.setMuted(muted);
     if (this.ui.muteBtn) {
       this.ui.muteBtn.textContent = muted ? "Unmute (M)" : "Mute (M)";
     }
