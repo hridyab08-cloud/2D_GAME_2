@@ -151,9 +151,9 @@ export class CoralMetronomeGame {
       meta.textContent = `Adjust Node A (Q/E) & Node B (Z/C) weights to sync the coral.`;
       action.textContent = "Retry Level";
     } else if (this.state.mode === GAME_STATES.VICTORY) {
-      title.textContent = "Reef Complete!";
-      subtitle.textContent = "You cleared all 5 levels of G1437: Coral Metronome.";
-      meta.textContent = `Total Pearls: ${this.state.pearlsCollected} • Falls: ${this.state.deaths}`;
+      title.textContent = "Abyssal Symphony Complete!";
+      subtitle.textContent = "You harmonized all 5 reefs and mastered G1437: Coral Metronome.";
+      meta.textContent = `Total Pearls: ${this.state.pearlsCollected} • On-Beat Boosts: ${this.player.onBeatBoosts} • Falls: ${this.state.deaths}`;
       action.textContent = "Play Again";
     }
   }
